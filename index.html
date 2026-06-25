@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="zh-HK" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🪐 不思議總站：意識之館 | Creator Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mystic: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            500: '#8b5cf6',
+                            900: '#4c1d95',
+                            950: '#0f0726',
+                        },
+                        ambergold: '#dfb76c',
+                        neoncyan: '#06b6d4',
+                        neonpink: '#ec4899',
+                    },
+                    fontFamily: {
+                        sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* 類比微瑕夢境濾鏡 (Analog Scanlines & Grain) */
+        .scanlines {
+            position: relative;
+            overflow: hidden;
+        }
+        .scanlines::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 10;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* 呼吸發光動畫 */
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.8; box-shadow: 0 0 15px rgba(6, 182, 212, 0.5); }
+            50% { opacity: 1; box-shadow: 0 0 25px rgba(6, 182, 212, 0.9), 0 0 40px rgba(139, 92, 246, 0.4); }
+        }
+        .glow-active {
+            animation: pulse-glow 3s infinite ease-in-out;
+        }
+
+        /* 門發光 */
+        @keyframes gate-glow {
+            0%, 100% { filter: drop-shadow(0 0 8px rgba(236, 72, 153, 0.5)); }
+            50% { filter: drop-shadow(0 0 20px rgba(236, 72, 153, 0.9)); }
+        }
+        .gate-active {
+            animation: gate-glow 4s infinite ease-in-out;
+        }
+
+        /* 雜訊背景特效 (微粒感) */
+        @keyframes noise {
+            0%, 100% { transform: translate(0, 0) }
+            10% { transform: translate(-5%, -10%) }
+            20% { transform: translate(-15%, 5%) }
+            30% { transform: translate(7%, -25%) }
+            40% { transform: translate(-5%, 25%) }
+            50% { transform: translate(-15%, 10%) }
+            60% { transform: translate(15%, 5%) }
+            70% { transform: translate(9%, 15%) }
+            85% { transform: translate(-10%, 10%) }
+        }
+        .grain::after {
+            content: "";
+            position: absolute;
+            top: -100%; left: -100%; right: -100%; bottom: -100%;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 1;
+            animation: noise 1s steps(4) infinite;
+        }
+
+        /* 滾動動畫 */
+        .slot-scroll {
+            transition: transform 3s cubic-bezier(0.1, 1, 0.1, 1);
+        }
+
+        /* 仿毛玻璃效果 */
+        .glass {
+            background: rgba(15, 7, 38, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="bg-mystic-950 text-slate-100 min-h-screen font-sans scanlines grain relative overflow-x-hidden">
+
+    <!-- 背景裝飾光暈 -->
+    <div class="absolute top-10 left-1/4 w-96 h-96 bg-mystic-500 rounded-full filter blur-[150px] opacity-20 pointer-events-none"></div>
+    <div class="absolute bottom-20 right-10 w-80 h-80 bg-neoncyan rounded-full filter blur-[130px] opacity-10 pointer-events-none"></div>
+    <div class="absolute top-1/2 left-2/3 w-80 h-80 bg-neonpink rounded-full filter blur-[140px] opacity-15 pointer-events-none"></div>
+
+    <!-- 頂部導航欄 -->
+    <header class="glass sticky top-0 z-40 border-b border-white/5 py-4 px-6 md:px-12 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+            <div class="text-2xl text-ambergold glow-text"><i class="fa-solid fa-hotel animate-pulse"></i></div>
+            <div>
+                <h1 class="text-lg md:text-xl font-bold tracking-widest text-slate-100">不思議總站</h1>
+                <p class="text-xs text-ambergold/70 tracking-wider">The Liminal Station Hotel</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-4">
+            <!-- 音效開關 (Lo-fi 盒帶播放器) -->
+            <button id="bgm-toggle" class="px-4 py-2 bg-gradient-to-r from-mystic-900 to-indigo-950 border border-ambergold/40 hover:border-ambergold text-ambergold text-xs rounded-full flex items-center space-x-2 transition-all duration-300 shadow-lg hover:scale-105">
+                <i class="fa-solid fa-circle-play" id="bgm-icon"></i>
+                <span id="bgm-text">點擊入住 / 開啟 Lo-Fi</span>
+            </button>
+            <a href="https://github.com" target="_blank" class="text-slate-400 hover:text-white transition-colors text-lg"><i class="fa-brands fa-github"></i></a>
+        </div>
+    </header>
+
+    <!-- 網頁主體 -->
+    <main class="max-w-7xl mx-auto px-4 md:px-8 py-8 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- 左側：3D/互動前台與艾莉 (Lobby Area) - 佔 5 欄 -->
+        <section class="lg:col-span-5 flex flex-col space-y-6">
+            
+            <!-- 艾莉的服務前台 -->
+            <div class="glass rounded-2xl p-6 border border-white/10 relative overflow-hidden flex flex-col justify-between h-[520px]">
+                <div class="absolute top-2 right-3 text-[10px] tracking-widest text-white/20 uppercase font-mono">LOBBY DESK v1.0</div>
+                
+                <!-- 艾莉的對話框 (Speech Bubble) -->
+                <div class="relative z-20 w-full mb-4">
+                    <div class="bg-mystic-900/90 border border-indigo-400/30 rounded-2xl p-4 text-sm relative text-slate-200 shadow-2xl backdrop-blur-md">
+                        <div class="absolute -bottom-3 left-10 w-0 h-0 border-x-8 border-x-transparent border-t-12 border-t-mystic-900/90"></div>
+                        <div class="absolute -bottom-[14px] left-10 w-0 h-0 border-x-8 border-x-transparent border-t-12 border-t-indigo-400/30 -z-10"></div>
+                        
+                        <!-- 艾莉名字與狀態標籤 -->
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-ambergold font-bold flex items-center space-x-1.5 text-xs">
+                                <i class="fa-solid fa-address-card"></i> 
+                                <span>前台接待員：艾莉 (Ellie)</span>
+                            </span>
+                            <span id="ellie-mood" class="px-2 py-0.5 bg-neoncyan/10 text-neoncyan rounded text-[10px] border border-neoncyan/20">
+                                溫柔待客中
+                            </span>
+                        </div>
+                        <!-- 對話文字 -->
+                        <p id="ellie-dialogue" class="text-slate-100 tracking-wide leading-relaxed min-h-[48px] text-xs md:text-sm">
+                            （輕笑）歡迎光臨。今晚的外界似乎有些吵鬧呢……別擔心，進來吧。您要前往哪一個潛意識空間呢？
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 艾莉 SVG 形象互動區 -->
+                <div class="relative flex-grow flex items-end justify-center group cursor-pointer" onclick="clickEllie()">
+                    
+                    <!-- 懸浮提示 -->
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black/70 px-4 py-2 rounded-full text-xs text-ambergold border border-ambergold/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-30">
+                        👉 點擊與艾莉對話 / 觸發翻車
+                    </div>
+
+                    <!-- 艾莉 SVG 角色形象 -->
+                    <svg class="w-64 h-80 relative z-10 transition-transform duration-300 group-hover:scale-105" viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 身體/衣服 (精緻旅館制服) -->
+                        <path d="M50,190 C50,160 80,140 100,140 C120,140 150,160 150,190 L160,250 L40,250 Z" fill="#1e1b4b" stroke="#312e81" stroke-width="2"/>
+                        <!-- 制服發光滾邊 -->
+                        <path d="M54,195 C62,185 85,178 100,185 C115,178 138,185 146,195" fill="none" stroke="#06b6d4" stroke-width="3" class="glow-active" />
+                        <!-- 內襯襯衫與領帶 -->
+                        <path d="M90,140 L100,165 L110,140 Z" fill="#f8fafc" />
+                        <path d="M97,165 L103,165 L105,200 L100,208 L95,200 Z" fill="#ec4899" /> <!-- 粉色領帶 -->
+                        
+                        <!-- 蒸汽龐克黃銅齒輪胸針 -->
+                        <circle cx="125" cy="175" r="9" fill="#dfb76c" stroke="#854d0e" stroke-width="1.5" />
+                        <path d="M125,164 L125,186 M114,175 L136,175 M117,167 L133,183 M117,183 L133,167" stroke="#854d0e" stroke-width="2" />
+                        <circle cx="125" cy="175" r="5" fill="#1e1b4b" />
+                        <circle cx="125" cy="175" r="2" fill="#ec4899" /> <!-- 胸針核心發光 -->
+
+                        <!-- 臉與耳朵 -->
+                        <circle cx="78" cy="100" r="10" fill="#fee2e2" />
+                        <circle cx="122" cy="100" r="10" fill="#fee2e2" />
+                        <ellipse cx="100" cy="98" rx="26" ry="28" fill="#fee2e2" />
+
+                        <!-- 艾莉的表情圖層組 -->
+                        <!-- 1. 溫柔眼睛 (Normal) -->
+                        <g id="eye-normal" class="transition-opacity duration-200">
+                            <ellipse cx="88" cy="95" rx="4" ry="5" fill="#312e81" />
+                            <ellipse cx="112" cy="95" rx="4" ry="5" fill="#312e81" />
+                            <!-- 瞳孔星雲發光 -->
+                            <circle cx="89" cy="94" r="1.5" fill="#06b6d4" />
+                            <circle cx="113" cy="94" r="1.5" fill="#06b6d4" />
+                            <!-- 溫柔眉毛 -->
+                            <path d="M80,87 Q88,84 94,88" fill="none" stroke="#4c1d95" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M120,87 Q112,84 106,88" fill="none" stroke="#4c1d95" stroke-width="2" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- 2. 驚嚇/呆毛天然呆眼睛 (Ditz) -->
+                        <g id="eye-ditz" class="hidden transition-opacity duration-200">
+                            <circle cx="88" cy="95" r="5" fill="#ffffff" stroke="#312e81" stroke-width="2"/>
+                            <circle cx="112" cy="95" r="5" fill="#ffffff" stroke="#312e81" stroke-width="2"/>
+                            <circle cx="88" cy="95" r="2" fill="#312e81" />
+                            <circle cx="112" cy="95" r="2" fill="#312e81" />
+                            <!-- 暈眩眉毛 -->
+                            <path d="M78,85 Q88,90 94,85" fill="none" stroke="#4c1d95" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M122,85 Q112,90 106,85" fill="none" stroke="#4c1d95" stroke-width="2" stroke-linecap="round"/>
+                            <!-- 害羞腮紅 -->
+                            <ellipse cx="80" cy="108" rx="8" ry="3" fill="#ec4899" opacity="0.6" />
+                            <ellipse cx="120" cy="108" rx="8" ry="3" fill="#ec4899" opacity="0.6" />
+                        </g>
+
+                        <!-- 3. 傲嬌小腹黑眼神 (Dark) -->
+                        <g id="eye-dark" class="hidden transition-opacity duration-200">
+                            <!-- 半遮媚眼 -->
+                            <path d="M80,95 Q88,88 96,95" fill="none" stroke="#312e81" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M104,95 Q112,88 120,95" fill="none" stroke="#312e81" stroke-width="3" stroke-linecap="round"/>
+                            <!-- 斜視瞳孔 -->
+                            <circle cx="90" cy="95" r="2.5" fill="#ec4899" class="glow-active" />
+                            <circle cx="110" cy="95" r="2.5" fill="#ec4899" class="glow-active" />
+                            <!-- 壞笑眉毛 -->
+                            <path d="M80,85 Q86,81 94,88" fill="none" stroke="#4c1d95" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M120,85 Q114,81 106,88" fill="none" stroke="#4c1d95" stroke-width="2" stroke-linecap="round"/>
+                            <!-- 微笑嘴巴 -->
+                        </g>
+
+                        <!-- 嘴巴系列 -->
+                        <!-- 1. 溫柔微笑 (Normal) -->
+                        <path id="mouth-normal" d="M94,112 Q100,118 106,112" fill="none" stroke="#312e81" stroke-width="2" stroke-linecap="round"/>
+                        <!-- 2. O型驚訝嘴 (Ditz) -->
+                        <ellipse id="mouth-ditz" cx="100" cy="115" rx="4" ry="6" fill="#ec4899" stroke="#312e81" stroke-width="1.5" class="hidden" />
+                        <!-- 3. 腹黑壞笑 (Dark) -->
+                        <path id="mouth-dark" d="M95,114 Q100,108 105,114" fill="none" stroke="#312e81" stroke-width="2" stroke-linecap="round" class="hidden"/>
+
+                        <!-- 暮色紫短髮與靈動呆毛 -->
+                        <path d="M72,75 Q100,45 128,75 C132,85 130,110 128,125 C125,120 120,115 115,120 C110,125 105,115 100,120 C95,115 90,125 85,120 C80,115 75,120 72,125 C70,110 68,85 72,75 Z" fill="#6d28d9" stroke="#4c1d95" stroke-width="2"/>
+                        <!-- 靈動呆毛 (天然呆會晃動) -->
+                        <path id="ahoge" d="M100,55 Q95,25 110,18" fill="none" stroke="#6d28d9" stroke-width="2.5" stroke-linecap="round" class="transition-transform duration-300 origin-bottom" />
+                        <path d="M90,75 L110,75 L100,60 Z" fill="#6d28d9" />
+                    </svg>
+
+                    <!-- 前台實體長桌 (黃銅古典風) -->
+                    <div class="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-mystic-950 via-[#3a2010] to-[#5c3a21] border-t-4 border-ambergold/60 rounded-b-xl z-20 flex items-center justify-between px-6 shadow-[0_-10px_20px_rgba(0,0,0,0.5)]">
+                        <!-- 桌上道具：復古打字機、檯燈、印章 -->
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-10 bg-slate-800 rounded border border-slate-700 shadow-inner flex flex-col justify-between p-1">
+                                <div class="grid grid-cols-4 gap-0.5">
+                                    <div class="w-2 h-1 bg-amber-500 rounded-[1px]"></div>
+                                    <div class="w-2 h-1 bg-slate-500 rounded-[1px]"></div>
+                                    <div class="w-2 h-1 bg-slate-500 rounded-[1px]"></div>
+                                    <div class="w-2 h-1 bg-slate-500 rounded-[1px]"></div>
+                                </div>
+                                <div class="h-2 bg-slate-400 rounded-sm"></div>
+                            </div>
+                            <div class="text-[10px] text-ambergold/60 leading-tight font-mono">
+                                <div>ROOMS SELECTION</div>
+                                <div class="text-neoncyan animate-pulse">SYSTEM: ACTIVE</div>
+                            </div>
+                        </div>
+
+                        <!-- 0號房門縮影 (懸念點) -->
+                        <div class="relative group/door cursor-pointer" onclick="clickSecretDoor()">
+                            <div class="w-10 h-16 bg-zinc-900 border-2 border-red-900/60 rounded-t relative flex items-center justify-center gate-active">
+                                <div class="absolute inset-0 bg-red-950/20 animate-pulse"></div>
+                                <i class="fa-solid fa-lock text-[8px] text-red-500 absolute top-2"></i>
+                                <div class="text-[7px] text-red-500 font-bold scale-90 tracking-tighter">0-ROOM</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 音效與氛圍控制面板 (盒帶造型) -->
+            <div class="glass rounded-2xl p-6 border border-white/10 flex flex-col space-y-4">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xs font-bold tracking-widest text-ambergold uppercase flex items-center space-x-2">
+                        <i class="fa-solid fa-compact-disc animate-spin"></i>
+                        <span>類比音效混音器</span>
+                    </h3>
+                    <span class="text-[10px] text-slate-400 font-mono">24-bit Lofi Generator</span>
+                </div>
+
+                <!-- 盒帶示意圖 -->
+                <div class="bg-black/40 rounded-xl p-3 border border-white/5 flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-amber-500 to-amber-800 rounded flex items-center justify-center text-slate-900 font-bold text-lg shadow-md">
+                            A
+                        </div>
+                        <div class="text-xs">
+                            <p class="font-bold text-slate-200">潛意識之雨 & 宇宙和弦</p>
+                            <p class="text-[10px] text-ambergold/70">實時程式碼合成，無外部加載</p>
+                        </div>
+                    </div>
+                    <!-- 動態磁帶盤 -->
+                    <div class="flex space-x-2">
+                        <div class="w-6 h-6 rounded-full border-4 border-dashed border-slate-600 animate-spin" id="tape-left" style="animation-duration: 4s; animation-play-state: paused;"></div>
+                        <div class="w-6 h-6 rounded-full border-4 border-dashed border-slate-600 animate-spin" id="tape-right" style="animation-duration: 4s; animation-play-state: paused;"></div>
+                    </div>
+                </div>
+
+                <!-- 混音滑軌 -->
+                <div class="space-y-3">
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-slate-400">潛意識雨聲 (White Noise LPF)</span>
+                            <span id="vol-rain-val" class="text-ambergold font-mono">50%</span>
+                        </div>
+                        <input type="range" id="vol-rain" min="0" max="100" value="50" class="w-full accent-ambergold bg-slate-800 h-1 rounded-lg cursor-pointer">
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-slate-400">宇宙溫暖和弦 (Cozy Synth Pad)</span>
+                            <span id="vol-pad-val" class="text-neoncyan font-mono">30%</span>
+                        </div>
+                        <input type="range" id="vol-pad" min="0" max="100" value="30" class="w-full accent-neoncyan bg-slate-800 h-1 rounded-lg cursor-pointer">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 右側：主面板 (車票老虎機 + IP 儀表板) - 佔 7 欄 -->
+        <section class="lg:col-span-7 flex flex-col space-y-8">
+            
+            <!-- 🎲 潛意識車票生成器 (Ticket Machine) -->
+            <div class="glass rounded-2xl p-6 border border-white/10 relative overflow-hidden">
+                <div class="absolute top-2 right-3 text-[10px] tracking-widest text-white/20 uppercase font-mono">Ticket Terminal v2.4</div>
+                
+                <h2 class="text-lg font-bold text-ambergold tracking-widest mb-4 flex items-center space-x-2">
+                    <i class="fa-solid fa-ticket"></i>
+                    <span>潛意識探索：車票生成器</span>
+                </h2>
+
+                <p class="text-xs text-slate-300 mb-6 leading-relaxed">
+                    請在前台輸入您的「名字」或「執念」，艾莉將為您蓋章，抽取通往您專屬潛意識空間的世界車票。
+                </p>
+
+                <!-- 輸入框 -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mb-6">
+                    <div class="md:col-span-8 relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-sm">
+                            <i class="fa-solid fa-user-tag text-ambergold"></i>
+                        </span>
+                        <input type="text" id="passenger-name" placeholder="輸入旅人姓名（預設：無名旅客）" class="w-full pl-10 pr-4 py-3 bg-mystic-950/80 border border-white/10 rounded-xl text-sm focus:outline-none focus:border-ambergold text-slate-100 transition-colors">
+                    </div>
+                    <button onclick="rollTicket()" class="md:col-span-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-bold text-sm py-3 px-6 rounded-xl transition-all duration-300 shadow-lg hover:scale-[1.02] flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-stamp"></i>
+                        <span>蓋章出發！</span>
+                    </button>
+                </div>
+
+                <!-- 老虎機滾動預覽器 -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-6">
+                    <!-- 1. 世界觀 -->
+                    <div class="bg-black/30 border border-white/5 rounded-lg p-2 text-center h-16 overflow-hidden relative">
+                        <span class="text-[9px] text-ambergold/60 uppercase block font-mono">世界觀基礎</span>
+                        <div class="slot-scroll h-10 flex flex-col justify-center font-bold text-xs text-slate-200 mt-1" id="slot-world">
+                            <span>- 待生成 -</span>
+                        </div>
+                    </div>
+                    <!-- 2. 年代 -->
+                    <div class="bg-black/30 border border-white/5 rounded-lg p-2 text-center h-16 overflow-hidden relative">
+                        <span class="text-[9px] text-neoncyan/60 uppercase block font-mono">年代美學</span>
+                        <div class="slot-scroll h-10 flex flex-col justify-center font-bold text-xs text-slate-200 mt-1" id="slot-era">
+                            <span>- 待生成 -</span>
+                        </div>
+                    </div>
+                    <!-- 3. 情感 -->
+                    <div class="bg-black/30 border border-white/5 rounded-lg p-2 text-center h-16 overflow-hidden relative">
+                        <span class="text-[9px] text-neonpink/60 uppercase block font-mono">旅人情感</span>
+                        <div class="slot-scroll h-10 flex flex-col justify-center font-bold text-xs text-slate-200 mt-1" id="slot-emotion">
+                            <span>- 待生成 -</span>
+                        </div>
+                    </div>
+                    <!-- 4. 動態 -->
+                    <div class="bg-black/30 border border-white/5 rounded-lg p-2 text-center h-16 overflow-hidden relative">
+                        <span class="text-[9px] text-purple-400/60 uppercase block font-mono">核心動態</span>
+                        <div class="slot-scroll h-10 flex flex-col justify-center font-bold text-xs text-slate-200 mt-1" id="slot-dynamic">
+                            <span>- 待生成 -</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 生成實體車票展示 -->
+                <div id="ticket-container" class="hidden transition-all duration-700 transform scale-95 opacity-0">
+                    <div class="relative bg-gradient-to-r from-[#2c1d11] to-[#120b05] border-2 border-dashed border-ambergold/40 rounded-2xl p-6 shadow-2xl overflow-hidden">
+                        
+                        <!-- 裝飾花紋 -->
+                        <div class="absolute -right-10 -bottom-10 w-40 h-40 border border-ambergold/10 rounded-full pointer-events-none"></div>
+                        <div class="absolute left-4 top-1/2 -translate-y-1/2 w-2 h-12 bg-mystic-950 rounded-full"></div>
+                        <div class="absolute right-4 top-1/2 -translate-y-1/2 w-2 h-12 bg-mystic-950 rounded-full"></div>
+
+                        <!-- 票頭 -->
+                        <div class="flex justify-between items-start border-b border-ambergold/20 pb-4 mb-4">
+                            <div>
+                                <span class="text-[9px] tracking-widest text-ambergold bg-ambergold/10 px-2 py-0.5 rounded font-mono">BOARDING PASS</span>
+                                <h3 class="text-base font-bold text-slate-200 mt-1 font-mono tracking-wider">LIMINAL STATION HOTEL</h3>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] text-slate-400 block font-mono">TICKET ID</span>
+                                <span id="ticket-id" class="text-xs font-mono text-neoncyan font-bold">#LSH-987216-A</span>
+                            </div>
+                        </div>
+
+                        <!-- 票體內容 -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <div class="md:col-span-2 space-y-3">
+                                <div>
+                                    <span class="text-[9px] text-slate-400 block uppercase tracking-wider">旅人尊稱 / PASSENGER</span>
+                                    <span id="ticket-name" class="text-sm font-bold text-ambergold">林小明 同學</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <span class="text-[9px] text-slate-400 block uppercase">艙等 / CLASS</span>
+                                        <span class="text-xs font-mono text-slate-200">潛意識特等艙 (1-D)</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-[9px] text-slate-400 block uppercase">登車時間 / DEPARTURE</span>
+                                        <span class="text-xs font-mono text-slate-200">AM 03:14 (時間靜止)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="border-l border-ambergold/15 pl-4 flex flex-col justify-between">
+                                <div>
+                                    <span class="text-[9px] text-slate-400 block uppercase">乘車月台 / PLATFORM</span>
+                                    <span id="ticket-gate" class="text-sm font-bold text-neonpink font-mono">GATE-03</span>
+                                </div>
+                                <div class="mt-2">
+                                    <span class="text-[9px] text-slate-400 block uppercase">系統簽名 / ELLIE'S SEAL</span>
+                                    <span class="text-[10px] text-neoncyan font-mono flex items-center space-x-1">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                        <span>已由艾莉蓋章授權</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 詩意旅行文案 -->
+                        <div class="bg-black/40 rounded-xl p-4 border border-ambergold/10 mb-4">
+                            <div class="flex justify-between text-[10px] text-ambergold/60 mb-2 border-b border-white/5 pb-1 font-mono">
+                                <span>潛意識旅行目的地座標</span>
+                                <span>COORDINATES DECRYPTED</span>
+                            </div>
+                            <p id="ticket-desc" class="text-xs text-slate-200 leading-relaxed tracking-wide italic">
+                                "您用鑰匙打開木門，踏入一輛正在雲海中行駛的蒸汽火車頭等艙。車廂內部是維多利亞式的木質結構與綠色天鵝絨沙發，但四周爬滿了會呼吸的發光植物。車窗外，巨大的半透明發光水母像氣球一樣伴隨火車飛行，散發著溫暖的微光。"
+                            </p>
+                        </div>
+
+                        <!-- 條形碼裝飾 -->
+                        <div class="flex justify-between items-center pt-2">
+                            <div class="w-2/3 h-10 flex space-x-[2px] items-end opacity-60">
+                                <!-- 隨機生成條形碼 -->
+                                <div class="w-1 h-8 bg-ambergold"></div><div class="w-[2px] h-8 bg-ambergold"></div><div class="w-2 h-8 bg-ambergold"></div><div class="w-[1px] h-8 bg-ambergold"></div><div class="w-1 h-8 bg-ambergold"></div><div class="w-[3px] h-8 bg-ambergold"></div><div class="w-1 h-8 bg-ambergold"></div><div class="w-[2px] h-8 bg-ambergold"></div><div class="w-3 h-8 bg-ambergold"></div><div class="w-[1px] h-8 bg-ambergold"></div><div class="w-1 h-8 bg-ambergold"></div><div class="w-2 h-8 bg-ambergold"></div><div class="w-[2px] h-8 bg-ambergold"></div><div class="w-1 h-8 bg-ambergold"></div>
+                            </div>
+                            <button onclick="copyTicketInfo()" class="px-3 py-1 bg-ambergold/10 hover:bg-ambergold/20 border border-ambergold/30 hover:border-ambergold/80 text-ambergold text-[10px] rounded transition-colors flex items-center space-x-1 font-mono">
+                                <i class="fa-solid fa-copy"></i>
+                                <span>複製車票資訊</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IP 企劃案詳細手冊 (Tabs System) -->
+            <div class="glass rounded-2xl p-6 border border-white/10 flex flex-col space-y-4">
+                
+                <!-- 標籤導航 -->
+                <div class="flex border-b border-white/5 space-x-2 overflow-x-auto pb-1">
+                    <button onclick="switchTab('tab-ellie')" id="btn-tab-ellie" class="tab-btn px-4 py-2 text-xs md:text-sm font-bold border-b-2 border-ambergold text-ambergold tracking-wider transition-all duration-300 whitespace-nowrap">
+                        <i class="fa-solid fa-user-astronaut mr-1.5"></i>艾莉人設
+                    </button>
+                    <button onclick="switchTab('tab-station')" id="btn-tab-station" class="tab-btn px-4 py-2 text-xs md:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 tracking-wider transition-all duration-300 whitespace-nowrap">
+                        <i class="fa-solid fa-train-subway mr-1.5"></i>車站環境
+                    </button>
+                    <button onclick="switchTab('tab-aesthetic')" id="btn-tab-aesthetic" class="tab-btn px-4 py-2 text-xs md:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 tracking-wider transition-all duration-300 whitespace-nowrap">
+                        <i class="fa-solid fa-palette mr-1.5"></i>美學規章
+                    </button>
+                    <button onclick="switchTab('tab-monetize')" id="btn-tab-monetize" class="tab-btn px-4 py-2 text-xs md:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 tracking-wider transition-all duration-300 whitespace-nowrap">
+                        <i class="fa-solid fa-sack-dollar mr-1.5"></i>變現藍圖
+                    </button>
+                </div>
+
+                <!-- 分頁內容 -->
+                <div class="min-h-[220px]">
+                    
+                    <!-- 分頁一：艾莉人設 -->
+                    <div id="tab-ellie" class="tab-content block space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/5">
+                                <h4 class="text-xs font-bold text-ambergold uppercase tracking-wider mb-2"><i class="fa-solid fa-fingerprint mr-1"></i> 基礎定位</h4>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    潛意識總站前台接待員、守夢人、跨界導遊。她溫柔甜美，是旅人進入混亂潛意識中最安全的心靈避風港。預期利用 Live2D / 三渲二 (Cel-Shaded) 數字人工作流構建成虛擬偶像。
+                                </p>
+                            </div>
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/5">
+                                <h4 class="text-xs font-bold text-neonpink uppercase tracking-wider mb-2"><i class="fa-solid fa-heart-crack mr-1"></i> 反差特質</h4>
+                                <ul class="text-xs text-slate-300 space-y-1.5">
+                                    <li><strong class="text-amber-300">天然呆：</strong> 蓋反印章、迷失鑰匙、偶爾被異世界轟鳴聲嚇得躲桌下。</li>
+                                    <li><strong class="text-pink-400">小腹黑：</strong> 被撞見出糗時，會甜美威脅觀眾，將不聽話的人送到「香菜暴雨世界」或命名為「大笨蛋」。</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="bg-black/40 p-3 rounded-lg border border-amber-500/20 text-[11px] text-amber-100 flex items-start space-x-2">
+                            <i class="fa-solid fa-lightbulb text-ambergold mt-0.5"></i>
+                            <p><strong>IP營運：</strong> 適合製作成日常「吃癟與威脅」精華發布於 IG Reels，能極大程度吸引二次元受眾，直播時引導粉絲發送 Super Chat 故意逗弄她。</p>
+                        </div>
+                    </div>
+
+                    <!-- 分頁二：車站環境 -->
+                    <div id="tab-station" class="tab-content hidden space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/5">
+                                <h4 class="text-xs font-bold text-ambergold uppercase tracking-wider mb-2"><i class="fa-solid fa-couch mr-1"></i> 前台大堂 (Lobby)</h4>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    溫暖的歐式古典裝潢、深木長桌與一盞發出暖黃色微光的檯燈。不論門外異世界如何喧囂，這裡永遠播放著安寧的 Lo-fi 音樂與蓋章打字聲，代表著絕對安全的避風港。
+                                </p>
+                            </div>
+                            <div class="bg-black/20 p-4 rounded-xl border border-white/5">
+                                <h4 class="text-xs font-bold text-red-400 uppercase tracking-wider mb-2"><i class="fa-solid fa-key mr-1"></i> 0號房門的終極謎團</h4>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    大堂角落掛滿生鏽鎖鏈的 0 號門。艾莉並無自己的記憶，她隱約知道，當收集到足夠旅人釋懷遺留的紀念品，0 號房大門將會打開。這將作為頻道季度主線，拼湊世界觀的核心真相。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 分頁三：美學規章 -->
+                    <div id="tab-aesthetic" class="tab-content hidden space-y-4">
+                        <div class="space-y-3">
+                            <div class="flex items-center space-x-3 bg-black/20 p-3 rounded-lg border border-white/5">
+                                <span class="w-8 h-8 rounded-full bg-ambergold/10 text-ambergold flex items-center justify-center text-xs"><i class="fa-solid fa-video"></i></span>
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-200">類比微瑕感 (Analog Texture)</h4>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">所有影片均經過 VHS 濾鏡、膠卷微粒 (Grain) 與鏡頭光暈處理，模糊數字 3D 的生硬邊緣。</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 bg-black/20 p-3 rounded-lg border border-white/5">
+                                <span class="w-8 h-8 rounded-full bg-neoncyan/10 text-neoncyan flex items-center justify-center text-xs"><i class="fa-solid fa-wind"></i></span>
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-200">異世界旅行法則 (Life & Motion)</h4>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">反對完全空洞死寂。世界須具備自轉的黃銅齒輪、游動的發光巨獸、或自動販賣機的霓虹光暈等生命動態。</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 bg-black/20 p-3 rounded-lg border border-white/5">
+                                <span class="w-8 h-8 rounded-full bg-neonpink/10 text-neonpink flex items-center justify-center text-xs"><i class="fa-solid fa-eye"></i></span>
+                                <div>
+                                    <h4 class="text-xs font-bold text-slate-200">第一人稱沉浸 POV 視角</h4>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">攝像機視角等同旅人身高與步伐，微幅模擬呼吸起伏，強化觀眾「親自入住」的異世界儀式感。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 分頁四：變現藍圖 -->
+                    <div id="tab-monetize" class="tab-content hidden space-y-4">
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="bg-mystic-900/30 p-3 rounded-xl border border-white/5 text-center">
+                                <div class="text-ambergold text-lg mb-1"><i class="fa-solid fa-mug-hot"></i></div>
+                                <h4 class="text-xs font-bold text-slate-200">階級一：種子期</h4>
+                                <p class="text-[10px] text-slate-400 mt-1">Ko-fi 販售無損音樂 Master File、接收住客讚賞並將名單列入片尾。</p>
+                            </div>
+                            <div class="bg-mystic-900/30 p-3 rounded-xl border border-white/5 text-center">
+                                <div class="text-neoncyan text-lg mb-1"><i class="fa-solid fa-gift"></i></div>
+                                <h4 class="text-xs font-bold text-slate-200">階段二：成長期</h4>
+                                <p class="text-[10px] text-slate-400 mt-1">推出艾莉專屬語音包、實體復古車票書籤、黃銅齒輪胸針周邊。</p>
+                            </div>
+                            <div class="bg-mystic-900/30 p-3 rounded-xl border border-white/5 text-center">
+                                <div class="text-neonpink text-lg mb-1"><i class="fa-solid fa-microphone-lines"></i></div>
+                                <h4 class="text-xs font-bold text-slate-200">階段三：成熟期</h4>
+                                <p class="text-[10px] text-slate-400 mt-1">艾莉虛擬偶像 Live2D 開播、深夜電台煩惱信件募集、Super Chat 打賞解鎖互動。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁腳 -->
+    <footer class="mt-12 py-8 text-center text-slate-500 border-t border-white/5 text-xs relative z-10">
+        <p>© 2026 《不思議總站》 宇宙版權所有。打開那扇門，找回遺失的記憶。</p>
+    </footer>
+
+    <!-- 通知小氣泡 -->
+    <div id="toast-message" class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 bg-mystic-900 border border-ambergold text-ambergold px-4 py-3 rounded-xl shadow-2xl z-50 text-xs flex items-center space-x-2">
+        <i class="fa-solid fa-circle-info"></i>
+        <span id="toast-text">歡迎光臨不思議總站！</span>
+    </div>
+
+    <!-- JS 邏輯代碼 -->
+    <script>
+        // --- Web Audio API 實時 Lofi 聲音合成器 ---
+        let audioCtx = null;
+        let rainNode = null;
+        let padOscs = [];
+        let padGains = [];
+        let rainVolumeNode = null;
+        let padVolumeNode = null;
+        let synthFilter = null;
+        let isPlaying = false;
+
+        // 初始化音訊模組
+        function initAudio() {
+            if (audioCtx) return;
+            
+            // 創建 Audio Context
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+
+            // 1. 雨聲合成器 (白雜訊 + 低通濾波器)
+            const bufferSize = 2 * audioCtx.sampleRate;
+            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.random() * 2 - 1;
+            }
+
+            rainNode = audioCtx.createBufferSource();
+            rainNode.buffer = noiseBuffer;
+            rainNode.loop = true;
+
+            const rainFilter = audioCtx.createBiquadFilter();
+            rainFilter.type = 'lowpass';
+            rainFilter.frequency.value = 600; // 低沉雨聲
+
+            rainVolumeNode = audioCtx.createGain();
+            rainVolumeNode.gain.value = 0.5; // 滑軌初始值
+
+            rainNode.connect(rainFilter);
+            rainFilter.connect(rainVolumeNode);
+            rainVolumeNode.connect(audioCtx.destination);
+
+            // 2. 溫暖的宇宙 Lo-fi 弦樂墊 (Synth Pad)
+            // 預設一組好聽的、極具夢境感的 Minor 9th 暖心和弦 (Am9: A2, C3, E3, G3, B3)
+            const chordFreqs = [110.00, 130.81, 164.81, 196.00, 246.94]; // A minor 和弦頻率
+            
+            synthFilter = audioCtx.createBiquadFilter();
+            synthFilter.type = 'lowpass';
+            synthFilter.frequency.value = 350; // 超低沉溫暖濾波
+
+            padVolumeNode = audioCtx.createGain();
+            padVolumeNode.gain.value = 0.3; // 滑軌初始值
+
+            chordFreqs.forEach(freq => {
+                const osc = audioCtx.createOscillator();
+                osc.type = 'triangle'; // 柔和三角波
+                osc.frequency.value = freq;
+
+                // 加上極微弱的 LFO 調變，模擬磁帶抖動
+                const lfo = audioCtx.createOscillator();
+                lfo.frequency.value = 0.2 + Math.random() * 0.3; // 超低頻
+                const lfoGain = audioCtx.createGain();
+                lfoGain.gain.value = 0.5 + Math.random() * 0.5; // 輕微頻移
+                lfo.connect(lfoGain);
+                lfoGain.connect(osc.frequency);
+                
+                const oscGain = audioCtx.createGain();
+                oscGain.gain.value = 0.15; // 降低多波形疊加的總音量防止破音
+
+                osc.connect(oscGain);
+                oscGain.connect(synthFilter);
+
+                padOscs.push(osc);
+                padGains.push(oscGain);
+                lfo.start();
+            });
+
+            synthFilter.connect(padVolumeNode);
+            padVolumeNode.connect(audioCtx.destination);
+        }
+
+        // 播放與暫停
+        async function toggleBGM() {
+            if (audioCtx && audioCtx.state === 'suspended') {
+                await audioCtx.resume();
+            }
+
+            if (!isPlaying) {
+                try {
+                    initAudio();
+                    // 啟動雨聲
+                    if (rainNode) {
+                        // 重新創建 Source (因為 Web Audio API 的 Source 只能 start 一次)
+                        if (audioCtx.state === 'closed') return;
+                        rainNode.start(0);
+                    }
+                    // 啟動 Pad 音軌
+                    padOscs.forEach(osc => osc.start(0));
+                    
+                    isPlaying = true;
+                    document.getElementById('bgm-icon').className = 'fa-solid fa-circle-pause text-neoncyan';
+                    document.getElementById('bgm-text').innerText = '不思議氛圍：播放中';
+                    document.getElementById('tape-left').style.animationPlayState = 'running';
+                    document.getElementById('tape-right').style.animationPlayState = 'running';
+                    showToast("您已入住旅館。雨聲與宇宙 Lo-Fi 弦樂已在背景即時合成。");
+                } catch (e) {
+                    // 如果是已經 start 過導致的錯誤，則不崩潰
+                    console.log("Audio already started or resumed.");
+                    audioCtx.resume();
+                    isPlaying = true;
+                    document.getElementById('bgm-icon').className = 'fa-solid fa-circle-pause text-neoncyan';
+                    document.getElementById('bgm-text').innerText = '不思議氛圍：播放中';
+                    document.getElementById('tape-left').style.animationPlayState = 'running';
+                    document.getElementById('tape-right').style.animationPlayState = 'running';
+                }
+            } else {
+                if (audioCtx) {
+                    audioCtx.suspend();
+                }
+                isPlaying = false;
+                document.getElementById('bgm-icon').className = 'fa-solid fa-circle-play text-ambergold';
+                document.getElementById('bgm-text').innerText = '開啟背景 Lo-Fi';
+                document.getElementById('tape-left').style.animationPlayState = 'paused';
+                document.getElementById('tape-right').style.animationPlayState = 'paused';
+                showToast("背景聲音已暫停。願您在現實中好夢。");
+            }
+        }
+
+        document.getElementById('bgm-toggle').addEventListener('click', toggleBGM);
+
+        // 音量調節監聽
+        document.getElementById('vol-rain').addEventListener('input', (e) => {
+            const val = e.target.value;
+            document.getElementById('vol-rain-val').innerText = val + '%';
+            if (rainVolumeNode) {
+                rainVolumeNode.gain.value = val / 100;
+            }
+        });
+
+        document.getElementById('vol-pad').addEventListener('input', (e) => {
+            const val = e.target.value;
+            document.getElementById('vol-pad-val').innerText = val + '%';
+            if (padVolumeNode) {
+                padVolumeNode.gain.value = val / 100 * 0.6; // 最大適度防爆音
+            }
+        });
+
+
+        // --- 艾莉互動邏輯 (Ellie Dialogue & Expressions) ---
+        const dialogues = [
+            {
+                text: "（輕笑）歡迎光臨。今晚的外界似乎有些吵鬧呢……別擔心，進來吧。",
+                mood: "溫柔待客中",
+                type: "normal"
+            },
+            {
+                text: "旅人，要來一杯特調的『夢境伯爵茶』嗎？可以幫您穩定腦電波喔。",
+                mood: "溫柔待客中",
+                type: "normal"
+            },
+            {
+                text: "咦？三號房的鑰匙……明明剛剛還在手上的呀…… (在制服裙子口袋裡瘋狂摸索)",
+                mood: "天然呆翻車",
+                type: "ditz"
+            },
+            {
+                text: "（啪一聲，車票印章蓋在自己的額頭上）痛！嗚……怎麼又拿反了啦……您不准笑喔！",
+                mood: "額頭紅腫中",
+                type: "ditz"
+            },
+            {
+                text: "呵呵，剛剛發生的事是我們之間的秘密對吧？如果敢去評論區留言，我就把你送到『下香菜暴雨的世界』喔 💖",
+                mood: "甜美威脅中",
+                type: "dark"
+            },
+            {
+                text: "今晚的房間客滿了呢。如果你不聽話硬要戳我，那我就要把你塞進 0 號房去餵怪物囉（歪頭甜笑）。",
+                mood: "小腹黑營業",
+                type: "dark"
+            }
+        ];
+
+        let dialogueIndex = 0;
+
+        function clickEllie() {
+            // 隨機切換
+            let rand = Math.floor(Math.random() * dialogues.length);
+            while(rand === dialogueIndex) {
+                rand = Math.floor(Math.random() * dialogues.length);
+            }
+            dialogueIndex = rand;
+            const item = dialogues[dialogueIndex];
+
+            // 更改文字與狀態
+            document.getElementById('ellie-dialogue').innerText = item.text;
+            document.getElementById('ellie-mood').innerText = item.mood;
+
+            // 切換表情
+            document.getElementById('eye-normal').classList.add('hidden');
+            document.getElementById('eye-ditz').classList.add('hidden');
+            document.getElementById('eye-dark').classList.add('hidden');
+            document.getElementById('mouth-normal').classList.add('hidden');
+            document.getElementById('mouth-ditz').classList.add('hidden');
+            document.getElementById('mouth-dark').classList.add('hidden');
+            
+            const ahoge = document.getElementById('ahoge');
+
+            if (item.type === 'normal') {
+                document.getElementById('eye-normal').classList.remove('hidden');
+                document.getElementById('mouth-normal').classList.remove('hidden');
+                document.getElementById('ellie-mood').className = "px-2 py-0.5 bg-neoncyan/10 text-neoncyan rounded text-[10px] border border-neoncyan/20";
+                ahoge.style.transform = "rotate(0deg)";
+            } else if (item.type === 'ditz') {
+                document.getElementById('eye-ditz').classList.remove('hidden');
+                document.getElementById('mouth-ditz').classList.remove('hidden');
+                document.getElementById('ellie-mood').className = "px-2 py-0.5 bg-ambergold/10 text-ambergold rounded text-[10px] border border-ambergold/20";
+                // 呆毛左右擺動動畫
+                ahoge.style.transform = "rotate(-15deg)";
+                setTimeout(() => { ahoge.style.transform = "rotate(15deg)"; }, 150);
+            } else if (item.type === 'dark') {
+                document.getElementById('eye-dark').classList.remove('hidden');
+                document.getElementById('mouth-dark').classList.remove('hidden');
+                document.getElementById('ellie-mood').className = "px-2 py-0.5 bg-neonpink/10 text-neonpink rounded text-[10px] border border-neonpink/20";
+                ahoge.style.transform = "rotate(8deg)";
+            }
+        }
+
+
+        // --- 🎲 潛意識車票生成器 (Slot Machine Engine) ---
+        const matrix = {
+            worlds: ["Cyberpunk", "Steampunk", "Solarpunk", "Cosmic Oasis", "Aquatic Myth"],
+            eras: ["80s VCR Retro", "Victorian Classic", "Far Future", "Ancient Mythic"],
+            emotions: ["Awe & Wonder", "Cozy & Healing", "Mellow Nostalgia", "Mystical Thrill"],
+            dynamics: ["發光巨獸", "奇幻市集", "超自然天氣", "動態交通"]
+        };
+
+        const templateTexts = {
+            "Cyberpunk": "一個霓虹與代碼交錯的世界。天空正下著溫柔的粉藍色酸雨，打在厚實的防雨玻璃上。遠處巨大的全息水母在虛擬大樓間慢悠悠游過...",
+            "Steampunk": "黃銅巨獸在迷霧中鳴笛。齒輪發出巨大卻和諧的咬合聲，蒸汽飛空艇噴灑出白茫茫的霧氣，在夕陽與黃金雲海中伴隨著你...",
+            "Solarpunk": "植物與未來科技完美交融的月台。散發出治癒光斑的巨型蕨類爬滿了太陽能候車亭。遠處傳來無軌列車無聲劃過綠意長廊的風鈴聲...",
+            "Cosmic Oasis": "懸浮在深邃星雲中的璀璨綠洲。頭頂是由無數恆星交匯編織的斑斕綢帶，幾枚隕石慢吞吞地漂浮過來，折射出恆星初生時的奇異閃光...",
+            "Aquatic Myth": "浸沒在深海中的水晶車站。大水流在鋼化玻璃罩外湧動，幾隻幾十米長的半透明深海發光鯨魚發出低沉的鳴叫，優雅地圍繞著你緩慢盤旋..."
+        };
+
+        function rollTicket() {
+            // 播放蓋章音效 (如果音訊開啟)
+            if (audioCtx && isPlaying) {
+                // 合成一聲極短的打字/蓋章聲
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.16);
+            }
+
+            const nameInput = document.getElementById('passenger-name').value.trim();
+            const passengerName = nameInput || "無名旅客";
+
+            const slotWorld = document.getElementById('slot-world');
+            const slotEra = document.getElementById('slot-era');
+            const slotEmotion = document.getElementById('slot-emotion');
+            const slotDynamic = document.getElementById('slot-dynamic');
+
+            // 抽取隨機結果
+            const finalWorld = matrix.worlds[Math.floor(Math.random() * matrix.worlds.length)];
+            const finalEra = matrix.eras[Math.floor(Math.random() * matrix.eras.length)];
+            const finalEmotion = matrix.emotions[Math.floor(Math.random() * matrix.emotions.length)];
+            const finalDynamic = matrix.dynamics[Math.floor(Math.random() * matrix.dynamics.length)];
+
+            // 動畫滾動效果 (以快速變化文字模擬)
+            let count = 0;
+            const interval = setInterval(() => {
+                slotWorld.innerText = matrix.worlds[Math.floor(Math.random() * matrix.worlds.length)];
+                slotEra.innerText = matrix.eras[Math.floor(Math.random() * matrix.eras.length)];
+                slotEmotion.innerText = matrix.emotions[Math.floor(Math.random() * matrix.emotions.length)];
+                slotDynamic.innerText = matrix.dynamics[Math.floor(Math.random() * matrix.dynamics.length)];
+                
+                count++;
+                if (count > 10) {
+                    clearInterval(interval);
+                    
+                    // 呈現最終結果
+                    slotWorld.innerText = finalWorld;
+                    slotEra.innerText = finalEra;
+                    slotEmotion.innerText = finalEmotion;
+                    slotDynamic.innerText = finalDynamic;
+
+                    // 填充車票實體
+                    document.getElementById('ticket-name').innerText = passengerName;
+                    
+                    // 生成隨機 ID
+                    const randomId = "LSH-" + Math.floor(100000 + Math.random() * 900000) + "-A";
+                    document.getElementById('ticket-id').innerText = "#" + randomId;
+
+                    // 生成隨機登車月台
+                    document.getElementById('ticket-gate').innerText = "GATE-" + (Math.floor(Math.random() * 9) + 1);
+
+                    // 結合生成精美描述
+                    const descText = `「${finalEmotion}」的旅程開始。您用鑰匙打開木門，踏入「${finalWorld}」的潛意識樞紐。這是一個深深打著「${finalEra}」美學烙印的時間夾縫。在這裡，${templateTexts[finalWorld] || templateTexts["Cyberpunk"]}。最不可思議的是，不遠處正有「${finalDynamic}」自動演繹著生命的旋律。您感到無比心安與放鬆。`;
+                    document.getElementById('ticket-desc').innerText = descText;
+
+                    // 展示車票 (動畫漸顯)
+                    const ticketContainer = document.getElementById('ticket-container');
+                    ticketContainer.classList.remove('hidden');
+                    setTimeout(() => {
+                        ticketContainer.classList.remove('scale-95', 'opacity-0');
+                        ticketContainer.classList.add('scale-100', 'opacity-100');
+                    }, 50);
+
+                    showToast(`車票生成成功！已為旅人「${passengerName}」蓋印。`);
+                }
+            }, 100);
+        }
+
+        // 複製車票資訊
+        function copyTicketInfo() {
+            const ticketId = document.getElementById('ticket-id').innerText;
+            const passenger = document.getElementById('ticket-name').innerText;
+            const desc = document.getElementById('ticket-desc').innerText;
+            
+            const fullText = `🪐【不思議總站：潛意識車票備忘】\n車票編號：${ticketId}\n旅客尊稱：${passenger}\n意識空間描述：${desc}\n今晚外界太過吵鬧，不如拿著車票去潛意識度個假吧。`;
+            
+            // 使用 document.execCommand 確保在 iframe 中仍有極高相容性
+            const textarea = document.createElement('textarea');
+            textarea.value = fullText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast("🎫 潛意識車票資訊已成功複製至剪貼簿！");
+            } catch (err) {
+                showToast("複製失敗，請手動選取複製");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // --- Tabs 分頁切換 ---
+        function switchTab(tabId) {
+            // 隱藏所有內容
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.add('hidden'));
+
+            // 取消所有 Button 激活
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('border-ambergold', 'text-ambergold');
+                btn.classList.add('border-transparent', 'text-slate-400');
+            });
+
+            // 激活對應的 Tab
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.add('border-ambergold', 'text-ambergold');
+            activeBtn.classList.remove('border-transparent', 'text-slate-400');
+        }
+
+
+        // --- Toast 通知系統 ---
+        function showToast(message) {
+            const toast = document.getElementById('toast-message');
+            const toastText = document.getElementById('toast-text');
+            toastText.innerText = message;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 4000);
+        }
+
+        // 點擊0號神祕門
+        function clickSecretDoor() {
+            showToast("🔒 這是『0 號房門』... 裡面沉睡著艾莉不願記起的過去。目前尚缺少解密紀念品，封印牢不可破。");
+        }
+    </script>
+</body>
+</html>
